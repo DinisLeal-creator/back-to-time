@@ -2,15 +2,24 @@
   "id": "./",
   "name": "Back to Time",
   "short_name": "Back to Time",
-  "description": "Uma experiência de ilusionismo: três minutos para trás.",
+  "description": "Uma experiência de ilusionismo: escolhe uma fotografia e volta três minutos atrás.",
   "lang": "pt-PT",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
   "orientation": "portrait",
   "background_color": "#101a37",
   "theme_color": "#101a37",
   "icons": [
-    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
