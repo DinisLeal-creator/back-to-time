@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101a37" />
+  <meta name="description" content="Uma experiência de ilusionismo: três minutos para trás." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Back to Time" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>Back to Time</title>
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <section id="intro" class="intro-screen" aria-labelledby="intro-title">
+      <div class="intro-orb intro-orb-one"></div>
+      <div class="intro-orb intro-orb-two"></div>
+      <div class="intro-content">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M8 24a16 16 0 1 0 4.7-11.3L8 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8v9h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 15v10l6 4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <p class="eyebrow">A THREE-MINUTE ILLUSION</p>
+        <h1 id="intro-title">BACK<br><span>TO TIME</span></h1>
+        <p class="intro-copy">E se pudesses voltar atrás…<br>apenas três minutos?</p>
+        <button id="start-button" class="start-button" type="button">
+          <span>Iniciar experiência</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="intro-foot"><span class="pulse-dot"></span> EXPERIÊNCIA DE ILUSIONISMO <span class="foot-separator">·</span> 03:00</div>
+        <details class="setup-help">
+          <summary>Preparar o iPhone 13</summary>
+          <p>Para uma apresentação mais limpa, abre esta página no Safari, usa <strong>Partilhar → Adicionar ao ecrã principal</strong> e abre o ícone criado. A experiência funciona melhor em modo vertical.</p>
+          <p>Uma página web não consegue bloquear o iPhone nem substituir a hora real da barra de estado. A hora grande no ecrã é a simulação do efeito.</p>
+        </details>
+      </div>
+      <div class="intro-bottom">DESIGNED FOR THE MOMENT</div>
+    </section>
+
+    <section id="lockscreen" class="lockscreen" hidden aria-label="Ecrã de bloqueio simulado">
+      <div class="wallpaper" aria-hidden="true">
+        <div class="wallpaper-glow glow-a"></div>
+        <div class="wallpaper-glow glow-b"></div>
+        <div class="wallpaper-glow glow-c"></div>
+        <div class="wallpaper-grain"></div>
+      </div>
+
+      <div class="lockscreen-content">
+        <div class="lock-symbol" id="lock-symbol" aria-label="Bloqueado">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10" width="13" height="10" rx="2.2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>
+        </div>
+
+        <div class="clock-block">
+          <div id="rewind-date" class="lock-date">domingo, 20 de dezembro</div>
+          <div id="rewind-time" class="lock-time" aria-live="off">17:59</div>
+          <div id="seconds-accessible" class="sr-only" aria-live="off"></div>
+        </div>
+
+        <div class="lock-widgets" aria-hidden="true">
+          <div class="widget widget-weather">
+            <svg viewBox="0 0 32 32"><path d="M9 22h14a5 5 0 0 0 .4-10 7.5 7.5 0 0 0-14.5 2A4 4 0 0 0 9 22Z"/><path d="m12 26-1 2m7-2-1 2m7-2-1 2"/></svg>
+            <span> </span>
+          </div>
+          <div class="widget widget-date"><span id="mini-day">20</span><small id="mini-month">DEZ</small></div>
+        </div>
+
+        <div class="lock-bottom">
+          <div class="quick-actions">
+            <button id="torch-button" class="quick-button" type="button" aria-label="Lanterna" title="Lanterna">
+              <svg class="torch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 6H9L8 3Z"/><path d="M9 9h6l1.5 11h-9L9 9Z"/><path d="M10 13h4"/></svg>
+            </button>
+            <button id="camera-button" class="quick-button" type="button" aria-label="Câmara" title="Câmara">
+              <svg class="camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 10v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+            </button>
+          </div>
+          <div class="home-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div id="torch-glow" class="torch-glow" hidden aria-hidden="true"></div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <button id="exit-hotspot" class="exit-hotspot" type="button" aria-label="Terminar experiência" title="Terminar experiência"></button>
+    </section>
+
+    <section id="camera-view" class="camera-view" hidden aria-label="Câmara">
+      <video id="camera-video" autoplay muted playsinline></video>
+      <div class="camera-shade"></div>
+      <div class="camera-topbar">
+        <button id="close-camera" class="camera-close" type="button" aria-label="Fechar câmara">×</button>
+        <span>CÂMARA</span>
+        <button id="switch-camera" class="camera-switch" type="button" aria-label="Mudar câmara">
+          <svg viewBox="0 0 24 24"><path d="M7 7h12l-2.5-2.5M17 17H5l2.5 2.5M19 7l-2 2m-12 8 2-2"/></svg>
+        </button>
+      </div>
+      <div class="camera-bottom">
+        <div class="camera-hint" id="camera-hint">Pré-visualização em direto</div>
+        <button id="capture-button" class="shutter" type="button" aria-label="Capturar imagem"><span></span></button>
+        <div class="camera-hint"> </div>
+      </div>
+      <div id="camera-error" class="camera-error" hidden></div>
+      <canvas id="capture-canvas" hidden></canvas>
+      <div id="capture-preview" class="capture-preview" hidden>
+        <img id="captured-image" alt="Imagem capturada nesta sessão" />
+        <button id="dismiss-capture" type="button">Continuar</button>
+      </div>
+    </section>
+
+    <div id="exit-dialog" class="exit-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="exit-title">
+      <div class="exit-card">
+        <p class="eyebrow">BACK TO TIME</p>
+        <h2 id="exit-title">Terminar experiência?</h2>
+        <p>O relógio simulado regressa à hora atual.</p>
+        <div class="exit-actions">
+          <button id="cancel-exit" class="secondary-button" type="button">Continuar</button>
+          <button id="confirm-exit" class="start-button compact" type="button">Terminar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
