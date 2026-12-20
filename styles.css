@@ -491,3 +491,27 @@ h1 span { color: rgba(236,242,255,.72); font-weight: 410; }
   .tap-hint { animation: none; }
   .lock-time.clock-tick { animation: none; }
 }
+
+
+/* SVG refraction filters: progressive enhancement over the CSS glass fallback. */
+.glass-filter-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@supports (backdrop-filter: url("#liquid-glass-filter")) {
+  .quick-button.glass-button::before {
+    -webkit-backdrop-filter: url("#liquid-glass-filter");
+    backdrop-filter: url("#liquid-glass-filter");
+  }
+}
+@supports (filter: url("#clock-glass-filter")) {
+  .lock-time {
+    filter:
+      url("#clock-glass-filter")
+      drop-shadow(0 3px 12px rgba(0,0,0,.18))
+      drop-shadow(0 0 26px rgba(255,255,255,.14));
+  }
+}
