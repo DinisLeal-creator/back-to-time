@@ -20,22 +20,39 @@
     <section id="intro" class="intro-screen" aria-labelledby="intro-title">
       <div class="intro-orb intro-orb-one"></div>
       <div class="intro-orb intro-orb-two"></div>
-      <div class="intro-content">
+      <div class="intro-content setup-content">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 48 48" fill="none"><path d="M8 24a16 16 0 1 0 4.7-11.3L8 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8v9h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 15v10l6 4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <p class="eyebrow">A THREE-MINUTE ILLUSION</p>
-        <h1 id="intro-title">BACK<br><span>TO TIME</span></h1>
-        <p class="intro-copy">E se pudesses voltar atrás…<br>apenas três minutos?</p>
-        <button id="start-button" class="start-button" type="button">
-          <span>Iniciar experiência</span>
+        <h1 id="intro-title">BACK <span>TO TIME</span></h1>
+        <p class="intro-copy">Escolhe a fotografia que vai aparecer no ecrã de bloqueio.</p>
+
+        <label class="photo-picker" for="wallpaper-file">
+          <span class="photo-thumb">
+            <img id="photo-preview" alt="Pré-visualização da fotografia escolhida" hidden />
+            <span id="photo-placeholder" class="photo-placeholder" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Z"/><circle cx="9" cy="9" r="1.5"/><path d="m5 17 5-5 3 3 2-2 4 4"/></svg>
+            </span>
+          </span>
+          <span class="photo-picker-copy">
+            <strong id="photo-title">Escolher fotografia</strong>
+            <small id="photo-subtitle">Seleciona uma imagem do teu iPhone</small>
+          </span>
+          <span class="photo-plus" aria-hidden="true">+</span>
+        </label>
+        <input id="wallpaper-file" class="file-input" type="file" accept="image/*" />
+
+        <p id="photo-status" class="photo-status">A fotografia fica apenas neste dispositivo; não é enviada para nenhum servidor.</p>
+        <button id="prepare-button" class="start-button prepare-button" type="button" disabled>
+          <span>Preparar ecrã</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <div class="intro-foot"><span class="pulse-dot"></span> EXPERIÊNCIA DE ILUSIONISMO <span class="foot-separator">·</span> 03:00</div>
+        <div class="intro-foot"><span class="pulse-dot"></span> 03:00 NO FUTURO <span class="foot-separator">·</span> UM TOQUE PARA RECUAR</div>
         <details class="setup-help">
-          <summary>Preparar o iPhone 13</summary>
-          <p>Para uma apresentação mais limpa, abre esta página no Safari, usa <strong>Partilhar → Adicionar ao ecrã principal</strong> e abre o ícone criado. A experiência funciona melhor em modo vertical.</p>
-          <p>Uma página web não consegue bloquear o iPhone nem substituir a hora real da barra de estado. A hora grande no ecrã é a simulação do efeito.</p>
+          <summary>Como preparar o iPhone 13</summary>
+          <p>Abre no Safari, escolhe Partilhar → Adicionar ao ecrã principal e abre a aplicação pelo novo ícone para esconder a interface do Safari.</p>
+          <p>O iOS continua a controlar a barra de estado e pode mostrar a hora real por cima da página. Uma app web não consegue ocultar completamente os elementos do sistema.</p>
         </details>
       </div>
       <div class="intro-bottom">DESIGNED FOR THE MOMENT</div>
@@ -43,37 +60,25 @@
 
     <section id="lockscreen" class="lockscreen" hidden aria-label="Ecrã de bloqueio simulado">
       <div class="wallpaper" aria-hidden="true">
-        <div class="wallpaper-glow glow-a"></div>
-        <div class="wallpaper-glow glow-b"></div>
-        <div class="wallpaper-glow glow-c"></div>
+        <img id="wallpaper-photo" class="wallpaper-photo" alt="" />
+        <div class="wallpaper-vignette"></div>
         <div class="wallpaper-grain"></div>
       </div>
 
-      <div class="lockscreen-content">
-        <div class="lock-symbol" id="lock-symbol" aria-label="Bloqueado">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10" width="13" height="10" rx="2.2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>
-        </div>
-
+      <div class="lockscreen-content" id="lockscreen-content">
+        <div id="rewind-date" class="lock-date">domingo 20/12</div>
         <div class="clock-block">
-          <div id="rewind-date" class="lock-date">domingo, 20 de dezembro</div>
-          <div id="rewind-time" class="lock-time" aria-live="off">17:59</div>
+          <div id="rewind-time" class="lock-time" aria-live="off">18:22</div>
           <div id="seconds-accessible" class="sr-only" aria-live="off"></div>
         </div>
-
-        <div class="lock-widgets" aria-hidden="true">
-          <div class="widget widget-weather">
-            <svg viewBox="0 0 32 32"><path d="M9 22h14a5 5 0 0 0 .4-10 7.5 7.5 0 0 0-14.5 2A4 4 0 0 0 9 22Z"/><path d="m12 26-1 2m7-2-1 2m7-2-1 2"/></svg>
-            <span> </span>
-          </div>
-          <div class="widget widget-date"><span id="mini-day">20</span><small id="mini-month">DEZ</small></div>
-        </div>
+        <div id="tap-hint" class="tap-hint">TOCA NO ECRÃ PARA VOLTAR ATRÁS</div>
 
         <div class="lock-bottom">
           <div class="quick-actions">
-            <button id="torch-button" class="quick-button" type="button" aria-label="Lanterna" title="Lanterna">
+            <button id="torch-button" class="quick-button glass-button" type="button" aria-label="Lanterna" title="Lanterna">
               <svg class="torch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 6H9L8 3Z"/><path d="M9 9h6l1.5 11h-9L9 9Z"/><path d="M10 13h4"/></svg>
             </button>
-            <button id="camera-button" class="quick-button" type="button" aria-label="Câmara" title="Câmara">
+            <button id="camera-button" class="quick-button glass-button" type="button" aria-label="Câmara" title="Câmara">
               <svg class="camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 10v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
             </button>
           </div>
@@ -81,7 +86,6 @@
         </div>
       </div>
 
-      <div id="torch-glow" class="torch-glow" hidden aria-hidden="true"></div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
       <button id="exit-hotspot" class="exit-hotspot" type="button" aria-label="Terminar experiência" title="Terminar experiência"></button>
     </section>
