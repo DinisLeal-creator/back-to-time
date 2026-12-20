@@ -1,9 +1,11 @@
 (() => {
   'use strict';
 
-  const DURATION_MS = 180000;
   const STEP_MS = 2000;
-  const STEP_COUNT = DURATION_MS / STEP_MS;
+  const STEP_MINUTES = 1;
+  const STEP_COUNT = 3;
+  const DURATION_MS = STEP_MS * STEP_COUNT;
+  const ADVANCE_MS = STEP_COUNT * STEP_MINUTES * 60 * 1000;
   const $ = (id) => document.getElementById(id);
 
   const intro = $('intro');
@@ -12,6 +14,11 @@
   const prepareButton = $('prepare-button');
   const photoInput = $('wallpaper-file');
   const photoPreview = $('photo-preview');
+  const cropEditor = $('crop-editor');
+  const cropStage = $('crop-stage');
+  const cropImage = $('crop-image');
+  const cropZoomInput = $('crop-zoom');
+  const cropZoomValue = $('crop-zoom-value');
   const photoPlaceholder = $('photo-placeholder');
   const photoTitle = $('photo-title');
   const photoSubtitle = $('photo-subtitle');
@@ -19,7 +26,6 @@
   const wallpaperPhoto = $('wallpaper-photo');
   const timeEl = $('rewind-time');
   const dateEl = $('rewind-date');
-  const tapHint = $('tap-hint');
   const torchButton = $('torch-button');
   const toast = $('toast');
   const exitDialog = $('exit-dialog');
@@ -37,6 +43,10 @@
   });
 
   let photoUrl = null;
+  let cropZoom = 1;
+  let cropX = 0;
+  let cropY = 0;
+  let cropDrag = null;
   let idleClockTimer = null;
   let idlePrepared = false;
   let rewindStarted = false;
@@ -124,7 +134,15 @@
     photoPreview.onload = () => {
       photoPreview.hidden = false;
       photoPlaceholder.hidden = true;
+      cropImage.src = photoUrl;
       wallpaperPhoto.src = photoUrl;
+      cropZoom = 1;
+      cropX = 0;
+      cropY = 0;
+      cropZoomInput.value = '100';
+      cropZoomValue.textContent = '100%';
+      cropEditor.hidden = false;
+      applyPhotoCrop();
       photoTitle.textContent = file.name || 'Fotografia escolhida';
       photoSubtitle.textContent = 'Fotografia pronta para o wallpaper';
       photoStatus.textContent = 'Perfeito. A imagem fica neste dispositivo e não é enviada para a internet.';
@@ -139,9 +157,54 @@
     photoPreview.src = photoUrl;
   }
 
+  function applyPhotoCrop() {
+    const transform = 'translate3d(' + cropX + '%, ' + cropY + '%, 0) scale(' + cropZoom + ')';
+    [cropImage, wallpaperPhoto, photoPreview].forEach((image) => {
+      if (!image) return;
+      image.style.transform = transform;
+      image.style.transformOrigin = 'center center';
+    });
+    cropZoomInput.value = String(Math.round(cropZoom * 100));
+    cropZoomValue.textContent = Math.round(cropZoom * 100) + '%';
+  }
+
+  function clampCropPan() {
+    const maxPan = Math.max(0, (cropZoom - 1) * 50);
+    cropX = Math.max(-maxPan, Math.min(maxPan, cropX));
+    cropY = Math.max(-maxPan, Math.min(maxPan, cropY));
+    applyPhotoCrop();
+  }
+
+  function resetPhotoCrop() {
+    cropZoom = 1;
+    cropX = 0;
+    cropY = 0;
+    applyPhotoCrop();
+  }
+
+  function handleCropPointerDown(event) {
+    if (!photoUrl) return;
+    event.preventDefault();
+    cropDrag = { x: event.clientX, y: event.clientY, baseX: cropX, baseY: cropY };
+    cropStage.setPointerCapture(event.pointerId);
+  }
+
+  function handleCropPointerMove(event) {
+    if (!cropDrag) return;
+    const rect = cropStage.getBoundingClientRect();
+    const maxPan = Math.max(0, (cropZoom - 1) * 50);
+    cropX = Math.max(-maxPan, Math.min(maxPan, cropDrag.baseX + (event.clientX - cropDrag.x) / rect.width * 100));
+    cropY = Math.max(-maxPan, Math.min(maxPan, cropDrag.baseY + (event.clientY - cropDrag.y) / rect.height * 100));
+    applyPhotoCrop();
+  }
+
+  function handleCropPointerEnd() {
+    cropDrag = null;
+  }
+
   function updateIdleClock() {
     // Keep the large clock exactly three minutes ahead until the first touch.
-    displayTimestamp(Date.now() + DURATION_MS);
+    displayTimestamp(Date.now() + ADVANCE_MS);
   }
 
   async function prepareExperience() {
@@ -160,7 +223,6 @@
     rewindStarted = false;
     rewindCompleted = false;
     lastStep = -1;
-    tapHint.hidden = false;
     timeEl.classList.remove('clock-tick', 'rewinding', 'rewind-complete');
 
     updateIdleClock();
@@ -179,8 +241,7 @@
     lastStep = 0;
 
     // Reset the display from the exact moment of the first touch: +03:00.
-    displayTimestamp(rewindOrigin + DURATION_MS);
-    tapHint.hidden = true;
+    displayTimestamp(rewindOrigin + ADVANCE_MS);
     timeEl.classList.add('rewinding');
     tickRewind();
   }
@@ -193,7 +254,7 @@
 
     if (step > lastStep) {
       lastStep = step;
-      displayTimestamp(rewindOrigin + DURATION_MS - step * STEP_MS);
+      displayTimestamp(rewindOrigin + ADVANCE_MS - step * STEP_MINUTES * 60 * 1000);
       animateClockTick();
     }
 
@@ -419,6 +480,15 @@
   }
 
   photoInput.addEventListener('change', handlePhotoSelection);
+  cropStage.addEventListener('pointerdown', handleCropPointerDown);
+  cropStage.addEventListener('pointermove', handleCropPointerMove);
+  cropStage.addEventListener('pointerup', handleCropPointerEnd);
+  cropStage.addEventListener('pointercancel', handleCropPointerEnd);
+  cropZoomInput.addEventListener('input', () => {
+    cropZoom = Number(cropZoomInput.value) / 100;
+    clampCropPan();
+  });
+  $('crop-reset').addEventListener('click', resetPhotoCrop);
   prepareButton.addEventListener('click', prepareExperience);
   lockscreen.addEventListener('pointerdown', handleLockscreenTouch, { passive: true });
 
