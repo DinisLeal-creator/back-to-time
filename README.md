@@ -5,18 +5,20 @@ A dependency-free web magic illusion, designed around an iPhone-style lock scree
 ## Performance flow
 
 1. Choose a photograph from the iPhone photo library.
-2. The selected image becomes the full-screen lock-screen wallpaper. It is processed locally in the browser and is not uploaded.
+2. Drag the photograph to position it, use the zoom slider to adjust the crop, or tap **Recentrar**.
 3. Tap **Preparar ecrã**. The large lock-screen clock stays exactly three minutes ahead of the current time while waiting.
-4. The first tap anywhere on the lock screen (except the camera, flashlight, and hidden exit control) starts the rewind.
-5. The displayed clock moves backwards by two seconds every two seconds: 90 steps over three minutes. It lands on the time captured at the first touch.
+4. The first tap on an empty part of the lock screen starts the rewind. There is no on-screen instruction announcing this gesture.
+5. Every two seconds, the displayed clock jumps back by one minute. After three jumps (six seconds in total), it reaches the time captured at the first touch.
 
-The large clock intentionally displays hours and minutes, like the iPhone lock screen. Two-second steps are maintained internally, with a subtle glass tick animation at each step.
+The large clock displays hours and minutes, like the iPhone lock screen. Each one-minute jump has a subtle glass highlight animation.
 
 ## Features
 
-- Local photo selection and full-bleed wallpaper.
-- iPhone-inspired lock-screen layout with glass-refraction clock styling.
-- Liquid-glass-inspired flashlight and camera buttons using blur, layered highlights, translucent gradients, and inset reflections.
+- Local photo selection, drag-to-position crop, zoom, and reset/recenter controls.
+- Full-bleed wallpaper with the selected crop carried over to the lock screen.
+- iPhone-inspired lock-screen layout with tall, narrow San Francisco system typography.
+- Liquid-glass-inspired flashlight and camera buttons with transparent surfaces, restrained blur, edge reflections, and inset highlights.
+- iPhone-style solid flashlight glyph.
 - Front/rear camera preview and local still-image capture.
 - Physical torch attempt using the rear camera MediaStream track and WebKit's torch constraint, where available.
 - Screen Wake Lock request where supported.
@@ -28,14 +30,14 @@ The large clock intentionally displays hours and minutes, like the iPhone lock s
 This is a web illusion, not a replacement for the iPhone system lock screen.
 
 - Add it to the Home Screen and launch it as a standalone web app to remove Safari's browser controls.
-- viewport-fit=cover lets the page draw into the screen's safe-area regions. iOS still owns the system status bar and can show the real status indicators/time over the web app. A PWA cannot reliably hide or replace those native indicators.
+- `viewport-fit=cover` lets the wallpaper extend into the available safe-area regions. iOS still owns the system status bar and can show the real status indicators/time over a web app; a PWA cannot reliably hide or replace those native indicators.
 - A web app cannot prevent the owner from using the Home gesture, Control Center, notifications, or side button.
 - Camera access requires HTTPS and explicit permission.
-- Physical torch control is attempted through the rear camera track. Availability depends on iOS/WebKit and device permissions; this must be verified on the target iPhone 13. The app does not pretend the screen glow is the rear LED.
+- Physical torch control is attempted through the rear camera track. Availability depends on iOS/WebKit and device permissions; this must be verified on the target iPhone 13.
 
 ## Publish with GitHub Pages
 
-A GitHub Actions workflow deploys the static site from the main branch.
+A GitHub Actions workflow deploys the static site from the `main` branch.
 
 Expected Pages URL:
 https://dinisleal-creator.github.io/back-to-time/
@@ -45,8 +47,9 @@ https://dinisleal-creator.github.io/back-to-time/
 1. Open the deployed HTTPS URL in Safari.
 2. Tap Share → **Add to Home Screen**.
 3. Open Back to Time from the Home Screen.
-4. Choose a photo and tap **Preparar ecrã**.
-5. When the lock screen appears, tap once on an empty part of the screen to begin the rewind.
+4. Choose a photo and adjust its position and zoom.
+5. Tap **Preparar ecrã**.
+6. Tap once on an empty part of the lock screen. Every two seconds the clock will jump back one minute; after six seconds it reaches the time at the first touch.
 
 ## Privacy
 
