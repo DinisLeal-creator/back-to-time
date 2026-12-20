@@ -158,10 +158,11 @@
   }
 
   function applyPhotoCrop() {
-    const transform = 'translate3d(' + cropX + '%, ' + cropY + '%, 0) scale(' + cropZoom + ')';
+    const objectPosition = (50 + cropX) + '% ' + (50 + cropY) + '%';
     [cropImage, wallpaperPhoto, photoPreview].forEach((image) => {
       if (!image) return;
-      image.style.transform = transform;
+      image.style.objectPosition = objectPosition;
+      image.style.transform = 'scale(' + cropZoom + ')';
       image.style.transformOrigin = 'center center';
     });
     cropZoomInput.value = String(Math.round(cropZoom * 100));
@@ -169,9 +170,8 @@
   }
 
   function clampCropPan() {
-    const maxPan = Math.max(0, (cropZoom - 1) * 50);
-    cropX = Math.max(-maxPan, Math.min(maxPan, cropX));
-    cropY = Math.max(-maxPan, Math.min(maxPan, cropY));
+    cropX = Math.max(-50, Math.min(50, cropX));
+    cropY = Math.max(-50, Math.min(50, cropY));
     applyPhotoCrop();
   }
 
@@ -192,9 +192,8 @@
   function handleCropPointerMove(event) {
     if (!cropDrag) return;
     const rect = cropStage.getBoundingClientRect();
-    const maxPan = Math.max(0, (cropZoom - 1) * 50);
-    cropX = Math.max(-maxPan, Math.min(maxPan, cropDrag.baseX + (event.clientX - cropDrag.x) / rect.width * 100));
-    cropY = Math.max(-maxPan, Math.min(maxPan, cropDrag.baseY + (event.clientY - cropDrag.y) / rect.height * 100));
+    cropX = Math.max(-50, Math.min(50, cropDrag.baseX + (event.clientX - cropDrag.x) / rect.width * 100));
+    cropY = Math.max(-50, Math.min(50, cropDrag.baseY + (event.clientY - cropDrag.y) / rect.height * 100));
     applyPhotoCrop();
   }
 
