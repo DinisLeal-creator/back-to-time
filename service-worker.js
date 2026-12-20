@@ -1,4 +1,4 @@
-const CACHE_NAME = 'back-to-time-v2';
+const CACHE_NAME = 'back-to-time-v3';
 const APP_SHELL = [
   './',
   './index.html',
