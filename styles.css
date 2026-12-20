@@ -515,3 +515,80 @@ h1 span { color: rgba(236,242,255,.72); font-weight: 410; }
       drop-shadow(0 0 26px rgba(255,255,255,.14));
   }
 }
+
+
+/* Precision pass: iPhone-sized crop editor, taller San Francisco clock and clearer glass. */
+html, body { width:100%; height:100%; min-height:100%; margin:0; overflow:hidden; }
+.app-shell { position:fixed; inset:0; width:100vw; height:100%; height:100dvh; min-height:100dvh; overflow:hidden; }
+.intro-screen {
+  display:flex; align-items:center; justify-content:center; width:100vw; height:100%; height:100dvh; min-height:100dvh;
+  overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+}
+.setup-content { flex:0 0 auto; padding-top:max(12px,var(--safe-top)); padding-bottom:max(18px,var(--safe-bottom)); }
+.crop-editor {
+  display:flex; flex-direction:column; gap:10px; width:100%; margin:2px 0 8px; padding:13px;
+  border:1px solid rgba(255,255,255,.16); border-radius:22px;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));
+  box-shadow:inset 1px 1px .5px rgba(255,255,255,.18),0 8px 26px rgba(0,0,0,.12);
+}
+.crop-heading { display:flex; align-items:center; justify-content:space-between; color:rgba(235,242,255,.73); font-size:9px; font-weight:720; letter-spacing:.16em; }
+.crop-reset { padding:5px 9px; border:1px solid rgba(255,255,255,.2); border-radius:999px; color:rgba(255,255,255,.9); background:rgba(255,255,255,.07); font-size:10px; cursor:pointer; }
+.crop-stage {
+  position:relative; align-self:center; width:auto; height:min(31svh,270px); aspect-ratio:9/19.5; max-width:100%;
+  overflow:hidden; border:1px solid rgba(255,255,255,.38); border-radius:16px; background:#131b2b;
+  box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.08);
+  touch-action:none; cursor:grab;
+}
+.crop-stage:active { cursor:grabbing; }
+.crop-stage img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; max-width:none; max-height:none; pointer-events:none; -webkit-user-drag:none; user-select:none; }
+.crop-frame { position:absolute; inset:0; border:1px solid rgba(255,255,255,.24); border-radius:inherit; box-shadow:inset 0 0 24px rgba(0,0,0,.12); pointer-events:none; }
+.crop-zoom-row { display:flex; align-items:center; gap:10px; color:rgba(235,242,255,.68); font-size:9px; font-weight:700; letter-spacing:.12em; }
+.crop-zoom-row input { flex:1; min-width:0; height:20px; accent-color:#e8edfa; }
+.crop-zoom-row output { min-width:37px; color:rgba(255,255,255,.92); font-size:10px; font-variant-numeric:tabular-nums; text-align:right; }
+.crop-instruction { margin:-3px 0 0; color:rgba(226,234,250,.55); font-size:10px; line-height:1.4; }
+.photo-thumb img { transform-origin:center center; }
+
+/* True edge-to-edge canvas. The photo continues behind the iPhone home-indicator area. */
+.lockscreen { position:fixed; inset:0; width:100vw; height:100%; height:100dvh; min-height:100dvh; margin:0; padding:0; overflow:hidden; }
+.wallpaper { position:absolute; inset:0; width:100%; height:100%; min-height:100%; }
+.wallpaper-photo {
+  position:absolute; inset:0; width:100%; height:100%; min-width:100%; min-height:100%;
+  object-fit:cover; object-position:center; max-width:none; max-height:none; transform-origin:center center; will-change:transform;
+}
+.lockscreen-content { width:100%; height:100%; min-height:100%; padding:0 16px 0; overflow:hidden; }
+.lock-date {
+  flex:0 0 auto; margin-top:calc(var(--safe-top) + clamp(24px,5.3vh,52px));
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+  font-size:clamp(16px,4.1vw,19px); font-weight:620; letter-spacing:-.035em;
+}
+.clock-block { width:100%; margin-top:clamp(-5px,-.5vh,0px); overflow:visible; }
+.lock-time {
+  width:100%; margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",sans-serif;
+  font-size:clamp(215px,68vw,300px); font-weight:200; font-stretch:condensed; font-kerning:none;
+  font-variant-numeric:lining-nums tabular-nums; letter-spacing:-.105em; line-height:1; text-align:center;
+  transform:scaleX(.66) scaleY(1.34); transform-origin:center top; will-change:transform;
+}
+@keyframes glass-clock-tick {
+  0% { transform:scaleX(.66) scaleY(1.34) translateY(0); filter:brightness(1) drop-shadow(0 3px 12px rgba(0,0,0,.18)); }
+  42% { transform:scaleX(.66) scaleY(1.34) translateY(-2px); filter:brightness(1.19) drop-shadow(0 0 18px rgba(255,255,255,.32)); }
+  100% { transform:scaleX(.66) scaleY(1.34) translateY(0); filter:brightness(1) drop-shadow(0 3px 12px rgba(0,0,0,.18)); }
+}
+.lock-time.clock-tick { animation:glass-clock-tick 360ms cubic-bezier(.2,.8,.2,1); }
+.lock-bottom { bottom:0; padding:0 9% max(8px,calc(var(--safe-bottom) - 24px)); }
+.quick-actions { width:100%; margin-bottom:clamp(35px,7.4vh,66px); }
+.quick-button.glass-button {
+  background:radial-gradient(circle at 30% 16%,rgba(255,255,255,.19),transparent 49%),linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.025) 57%,rgba(255,255,255,.105));
+  box-shadow:0 1px 5px rgba(0,0,0,.08),inset 2px 2px .5px -1px rgba(255,255,255,.8),inset -2px -2px .5px -1px rgba(255,255,255,.58),inset 0 0 2px 1px rgba(255,255,255,.11),0 0 14px rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(7px) saturate(1.45) contrast(1.04); backdrop-filter:blur(7px) saturate(1.45) contrast(1.04);
+}
+.quick-button.glass-button::before { background:linear-gradient(137deg,rgba(255,255,255,.21),rgba(255,255,255,.018) 43%,transparent 64%,rgba(255,255,255,.08)); box-shadow:inset 1px 1px .45px rgba(255,255,255,.55),inset -1px -1px .45px rgba(255,255,255,.2); }
+.quick-button.glass-button::after { top:4%; left:18%; width:42%; height:17%; background:rgba(255,255,255,.19); filter:blur(7px); }
+.quick-button.glass-button .torch-icon { width:30px; height:39px; fill:currentColor; stroke:none; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.12)); }
+.quick-button.glass-button .torch-icon circle { fill:rgba(75,75,75,.22); stroke:rgba(255,255,255,.72); stroke-width:.45; }
+.quick-button.glass-button .camera-icon { width:31px; height:31px; stroke-width:1.55; }
+.home-indicator { margin-bottom:0; box-shadow:0 0 8px rgba(0,0,0,.12); }
+@media (max-height:720px) {
+  .lock-date { margin-top:calc(var(--safe-top) + 18px); }
+  .lock-time { font-size:clamp(190px,64vw,250px); }
+}
+@media (prefers-reduced-motion:reduce) { .lock-time.clock-tick { animation:none; } }
