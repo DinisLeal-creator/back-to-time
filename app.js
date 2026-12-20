@@ -274,7 +274,7 @@
   }
 
   async function startCameraStream() {
-    await stopCamera();
+    if (cameraStream) await stopCamera();
 
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error('Este navegador não disponibiliza acesso à câmara. Abre a aplicação no Safari através de HTTPS.');
@@ -371,6 +371,10 @@
       // The physical LED belongs to the rear camera, so always request that lens.
       if (cameraStream && facingMode !== 'environment') await stopCamera();
       facingMode = 'environment';
+      // Keep the rear camera element in the live DOM while hiding it beneath
+      // the lock screen; some mobile browsers suspend media in hidden parents.
+      cameraView.hidden = false;
+      cameraView.classList.add('torch-only');
 
       if (!cameraStream) await startCameraStream();
 
