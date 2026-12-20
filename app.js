@@ -136,11 +136,11 @@
       photoPlaceholder.hidden = true;
       cropImage.src = photoUrl;
       wallpaperPhoto.src = photoUrl;
-      cropZoom = 1;
+      cropZoom = 1.15;
       cropX = 0;
       cropY = 0;
-      cropZoomInput.value = '100';
-      cropZoomValue.textContent = '100%';
+      cropZoomInput.value = '115';
+      cropZoomValue.textContent = '115%';
       cropEditor.hidden = false;
       applyPhotoCrop();
       photoTitle.textContent = file.name || 'Fotografia escolhida';
@@ -158,11 +158,10 @@
   }
 
   function applyPhotoCrop() {
-    const objectPosition = (50 + cropX) + '% ' + (50 + cropY) + '%';
-    [cropImage, wallpaperPhoto, photoPreview].forEach((image) => {
+    [cropImage, wallpaperPhoto].forEach((image) => {
       if (!image) return;
-      image.style.objectPosition = objectPosition;
-      image.style.transform = 'scale(' + cropZoom + ')';
+      image.style.objectPosition = 'center center';
+      image.style.transform = 'translate3d(' + cropX + '%, ' + cropY + '%, 0) scale(' + cropZoom + ')';
       image.style.transformOrigin = 'center center';
     });
     cropZoomInput.value = String(Math.round(cropZoom * 100));
@@ -170,13 +169,14 @@
   }
 
   function clampCropPan() {
-    cropX = Math.max(-50, Math.min(50, cropX));
-    cropY = Math.max(-50, Math.min(50, cropY));
+    const maxPan = Math.max(0, (cropZoom - 1) * 50);
+    cropX = Math.max(-maxPan, Math.min(maxPan, cropX));
+    cropY = Math.max(-maxPan, Math.min(maxPan, cropY));
     applyPhotoCrop();
   }
 
   function resetPhotoCrop() {
-    cropZoom = 1;
+    cropZoom = 1.15;
     cropX = 0;
     cropY = 0;
     applyPhotoCrop();
@@ -192,8 +192,9 @@
   function handleCropPointerMove(event) {
     if (!cropDrag) return;
     const rect = cropStage.getBoundingClientRect();
-    cropX = Math.max(-50, Math.min(50, cropDrag.baseX + (event.clientX - cropDrag.x) / rect.width * 100));
-    cropY = Math.max(-50, Math.min(50, cropDrag.baseY + (event.clientY - cropDrag.y) / rect.height * 100));
+    const maxPan = Math.max(0, (cropZoom - 1) * 50);
+    cropX = Math.max(-maxPan, Math.min(maxPan, cropDrag.baseX + (event.clientX - cropDrag.x) / rect.width * 100));
+    cropY = Math.max(-maxPan, Math.min(maxPan, cropDrag.baseY + (event.clientY - cropDrag.y) / rect.height * 100));
     applyPhotoCrop();
   }
 
