@@ -43,6 +43,7 @@
   });
 
   let photoUrl = null;
+  let clockSlots = [];
   let cropZoom = 1;
   let cropX = 0;
   let cropY = 0;
@@ -69,18 +70,82 @@
     return weekdayFormatter.format(date) + ' ' + day + '/' + month;
   }
 
-  function displayTimestamp(timestamp) {
-    const date = new Date(timestamp);
-    timeEl.textContent = timeFormatter.format(date);
-    dateEl.textContent = formatDate(timestamp);
-    $('seconds-accessible').textContent = formatDate(timestamp) + ', ' + timeFormatter.format(date);
+  function renderClockDigits(value, animateChanges = false) {
+    const characters = Array.from(value);
+
+    if (clockSlots.length === 0) {
+      timeEl.replaceChildren();
+      characters.forEach((character) => {
+        if (/\\d/.test(character)) {
+          const slot = document.createElement('span');
+          slot.className = 'digit-window';
+          slot.dataset.value = character;
+
+          const current = document.createElement('span');
+          current.className = 'digit-current';
+          current.textContent = character;
+
+          const next = document.createElement('span');
+          next.className = 'digit-next';
+          next.setAttribute('aria-hidden', 'true');
+
+          slot.append(current, next);
+          timeEl.append(slot);
+          clockSlots.push({ slot, current, next });
+        } else {
+          const separator = document.createElement('span');
+          separator.className = 'clock-separator';
+          separator.textContent = character;
+          separator.setAttribute('aria-hidden', 'true');
+          timeEl.append(separator);
+        }
+      });
+      timeEl.setAttribute('aria-label', value);
+      return;
+    }
+
+    const digits = characters.filter((character) => /\\d/.test(character));
+    digits.forEach((character, index) => {
+      const digit = clockSlots[index];
+      if (!digit || digit.slot.dataset.value === character) return;
+
+      digit.slot.dataset.value = character;
+      if (!animateChanges) {
+        digit.current.textContent = character;
+        digit.next.textContent = '';
+        digit.slot.classList.remove('is-rolling');
+        return;
+      }
+
+      digit.next.textContent = character;
+      digit.slot.classList.remove('is-rolling');
+      void digit.slot.offsetWidth;
+      digit.slot.classList.add('is-rolling');
+
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        digit.current.textContent = character;
+        digit.next.textContent = '';
+        digit.slot.classList.remove('is-rolling');
+      };
+      const onTransitionEnd = (event) => {
+        if (event.propertyName === 'transform') finish();
+      };
+      digit.next.addEventListener('transitionend', onTransitionEnd, { once: true });
+      window.setTimeout(finish, 560);
+    });
+
+    timeEl.setAttribute('aria-label', value);
   }
 
-  function animateClockTick() {
-    timeEl.classList.remove('clock-tick');
-    // Force a reflow so the light/refraction pulse can restart on every 2-second step.
-    void timeEl.offsetWidth;
-    timeEl.classList.add('clock-tick');
+  function displayTimestamp(timestamp, animateChanges = false) {
+    const date = new Date(timestamp);
+    const clockText = String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+    renderClockDigits(clockText, animateChanges);
+    dateEl.textContent = formatDate(timestamp);
+    $('seconds-accessible').textContent = formatDate(timestamp) + ', ' + clockText;
   }
 
   function announce(message, duration = 2600) {
@@ -136,11 +201,11 @@
       photoPlaceholder.hidden = true;
       cropImage.src = photoUrl;
       wallpaperPhoto.src = photoUrl;
-      cropZoom = 1.15;
+      cropZoom = 1.35;
       cropX = 0;
       cropY = 0;
-      cropZoomInput.value = '115';
-      cropZoomValue.textContent = '115%';
+      cropZoomInput.value = '135';
+      cropZoomValue.textContent = '135%';
       cropEditor.hidden = false;
       applyPhotoCrop();
       photoTitle.textContent = file.name || 'Fotografia escolhida';
@@ -176,7 +241,7 @@
   }
 
   function resetPhotoCrop() {
-    cropZoom = 1.15;
+    cropZoom = 1.35;
     cropX = 0;
     cropY = 0;
     applyPhotoCrop();
@@ -254,8 +319,7 @@
 
     if (step > lastStep) {
       lastStep = step;
-      displayTimestamp(rewindOrigin + ADVANCE_MS - step * STEP_MINUTES * 60 * 1000);
-      animateClockTick();
+      displayTimestamp(rewindOrigin + ADVANCE_MS - step * STEP_MINUTES * 60 * 1000, true);
     }
 
     if (step >= STEP_COUNT) {
