@@ -76,7 +76,7 @@
     if (clockSlots.length === 0) {
       timeEl.replaceChildren();
       characters.forEach((character) => {
-        if (/\\d/.test(character)) {
+        if (/\d/.test(character)) {
           const slot = document.createElement('span');
           slot.className = 'digit-window';
           slot.dataset.value = character;
@@ -104,7 +104,7 @@
       return;
     }
 
-    const digits = characters.filter((character) => /\\d/.test(character));
+    const digits = characters.filter((character) => /\d/.test(character));
     digits.forEach((character, index) => {
       const digit = clockSlots[index];
       if (!digit || digit.slot.dataset.value === character) return;
