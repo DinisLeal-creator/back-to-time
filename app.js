@@ -1,20 +1,26 @@
 (() => {
   'use strict';
 
-  const DURATION_MS = 3 * 60 * 1000;
+  const DURATION_MS = 180000;
+  const STEP_MS = 2000;
+  const STEP_COUNT = DURATION_MS / STEP_MS;
   const $ = (id) => document.getElementById(id);
 
   const intro = $('intro');
   const lockscreen = $('lockscreen');
   const cameraView = $('camera-view');
-  const startButton = $('start-button');
+  const prepareButton = $('prepare-button');
+  const photoInput = $('wallpaper-file');
+  const photoPreview = $('photo-preview');
+  const photoPlaceholder = $('photo-placeholder');
+  const photoTitle = $('photo-title');
+  const photoSubtitle = $('photo-subtitle');
+  const photoStatus = $('photo-status');
+  const wallpaperPhoto = $('wallpaper-photo');
   const timeEl = $('rewind-time');
   const dateEl = $('rewind-date');
-  const miniDayEl = $('mini-day');
-  const miniMonthEl = $('mini-month');
-  const accessibleSeconds = $('seconds-accessible');
+  const tapHint = $('tap-hint');
   const torchButton = $('torch-button');
-  const torchGlow = $('torch-glow');
   const toast = $('toast');
   const exitDialog = $('exit-dialog');
   const video = $('camera-video');
@@ -23,26 +29,49 @@
   const capturePreview = $('capture-preview');
   const capturedImage = $('captured-image');
 
-  let startedAt = 0;
-  let startedPerf = 0;
+  const weekdayFormatter = new Intl.DateTimeFormat('pt-PT', { weekday: 'long' });
+  const timeFormatter = new Intl.DateTimeFormat('pt-PT', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+
+  let photoUrl = null;
+  let idleClockTimer = null;
+  let idlePrepared = false;
+  let rewindStarted = false;
+  let rewindCompleted = false;
+  let rewindOrigin = 0;
+  let rewindStartPerf = 0;
+  let lastStep = -1;
   let animationFrame = 0;
-  let lastRenderedSecond = null;
-  let finished = false;
   let wakeLock = null;
   let cameraStream = null;
   let facingMode = 'environment';
   let torchOn = false;
-  let torchSupported = false;
   let toastTimer = 0;
-  let tapTimes = [];
+  let exitTapTimes = [];
 
-  const ptDate = new Intl.DateTimeFormat('pt-PT', {
-    weekday: 'long', day: 'numeric', month: 'long'
-  });
-  const ptTime = new Intl.DateTimeFormat('pt-PT', {
-    hour: '2-digit', minute: '2-digit', hour12: false
-  });
-  const ptMonthShort = new Intl.DateTimeFormat('pt-PT', { month: 'short' });
+  function formatDate(timestamp) {
+    const date = new Date(timestamp);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    return weekdayFormatter.format(date) + ' ' + day + '/' + month;
+  }
+
+  function displayTimestamp(timestamp) {
+    const date = new Date(timestamp);
+    timeEl.textContent = timeFormatter.format(date);
+    dateEl.textContent = formatDate(timestamp);
+    $('seconds-accessible').textContent = formatDate(timestamp) + ', ' + timeFormatter.format(date);
+  }
+
+  function animateClockTick() {
+    timeEl.classList.remove('clock-tick');
+    // Force a reflow so the light/refraction pulse can restart on every 2-second step.
+    void timeEl.offsetWidth;
+    timeEl.classList.add('clock-tick');
+  }
 
   function announce(message, duration = 2600) {
     toast.textContent = message;
@@ -63,65 +92,126 @@
   }
 
   async function requestImmersiveMode() {
-    // iOS Safari does not expose a conventional Fullscreen API for web pages.
-    // This still helps on browsers that support it; Home Screen mode is best on iPhone.
+    // iOS PWAs open in standalone mode from the Home Screen.
+    // The Fullscreen API is attempted only on browsers that expose it.
     try {
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
         await document.documentElement.requestFullscreen();
       }
     } catch (error) {
-      console.info('Fullscreen não disponível neste navegador:', error?.name || error);
+      console.info('Fullscreen API não disponível:', error?.name || error);
     }
     try {
       if (screen.orientation?.lock) await screen.orientation.lock('portrait');
     } catch (_) {
-      // Orientation lock is optional and commonly unavailable on iOS.
+      // iOS Safari does not expose orientation lock consistently.
     }
   }
 
-  function renderTime(remainingElapsedMs) {
-    const simulatedTimestamp = startedAt - remainingElapsedMs;
-    const simulatedDate = new Date(simulatedTimestamp);
-    const secondKey = Math.floor(simulatedTimestamp / 1000);
-    if (secondKey === lastRenderedSecond) return;
-    lastRenderedSecond = secondKey;
+  function handlePhotoSelection(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
 
-    timeEl.textContent = ptTime.format(simulatedDate);
-    const dateText = ptDate.format(simulatedDate);
-    dateEl.textContent = dateText;
-    miniDayEl.textContent = String(simulatedDate.getDate());
-    miniMonthEl.textContent = ptMonthShort.format(simulatedDate).replace('.', '').toUpperCase();
-    accessibleSeconds.textContent = dateText + ', ' + ptTime.format(simulatedDate);
-  }
-
-  function tick() {
-    if (!startedAt || finished) return;
-    const elapsed = Math.min(DURATION_MS, Math.max(0, performance.now() - startedPerf));
-    renderTime(elapsed);
-
-    if (elapsed >= DURATION_MS) {
-      finished = true;
-      cancelAnimationFrame(animationFrame);
-      renderTime(DURATION_MS);
-      announce('Viagem concluída.', 1800);
+    if (!file.type || !file.type.startsWith('image/')) {
+      photoStatus.textContent = 'Escolhe um ficheiro de imagem válido.';
+      prepareButton.disabled = true;
       return;
     }
-    animationFrame = requestAnimationFrame(tick);
+
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoUrl = URL.createObjectURL(file);
+
+    photoPreview.onload = () => {
+      photoPreview.hidden = false;
+      photoPlaceholder.hidden = true;
+      wallpaperPhoto.src = photoUrl;
+      photoTitle.textContent = file.name || 'Fotografia escolhida';
+      photoSubtitle.textContent = 'Fotografia pronta para o wallpaper';
+      photoStatus.textContent = 'Perfeito. A imagem fica neste dispositivo e não é enviada para a internet.';
+      prepareButton.disabled = false;
+    };
+
+    photoPreview.onerror = () => {
+      photoStatus.textContent = 'Não foi possível abrir esta imagem. Experimenta outra fotografia em JPG ou PNG.';
+      prepareButton.disabled = true;
+    };
+
+    photoPreview.src = photoUrl;
   }
 
-  async function startExperience() {
-    startButton.disabled = true;
+  function updateIdleClock() {
+    // Keep the large clock exactly three minutes ahead until the first touch.
+    displayTimestamp(Date.now() + DURATION_MS);
+  }
+
+  async function prepareExperience() {
+    if (!photoUrl) {
+      photoStatus.textContent = 'Primeiro escolhe uma fotografia para o wallpaper.';
+      return;
+    }
+
+    prepareButton.disabled = true;
     await requestImmersiveMode();
     await requestWakeLock();
 
-    startedAt = Date.now();
-    startedPerf = performance.now();
-    lastRenderedSecond = null;
-    finished = false;
     intro.hidden = true;
     lockscreen.hidden = false;
-    renderTime(0);
-    animationFrame = requestAnimationFrame(tick);
+    idlePrepared = true;
+    rewindStarted = false;
+    rewindCompleted = false;
+    lastStep = -1;
+    tapHint.hidden = false;
+    timeEl.classList.remove('clock-tick', 'rewinding', 'rewind-complete');
+
+    updateIdleClock();
+    window.clearInterval(idleClockTimer);
+    idleClockTimer = window.setInterval(updateIdleClock, 500);
+  }
+
+  function beginRewind() {
+    if (!idlePrepared || rewindStarted || rewindCompleted) return;
+
+    window.clearInterval(idleClockTimer);
+    idleClockTimer = null;
+    rewindStarted = true;
+    rewindOrigin = Date.now();
+    rewindStartPerf = performance.now();
+    lastStep = 0;
+
+    // Reset the display from the exact moment of the first touch: +03:00.
+    displayTimestamp(rewindOrigin + DURATION_MS);
+    tapHint.hidden = true;
+    timeEl.classList.add('rewinding');
+    tickRewind();
+  }
+
+  function tickRewind() {
+    if (!rewindStarted || rewindCompleted) return;
+
+    const elapsed = Math.max(0, performance.now() - rewindStartPerf);
+    const step = Math.min(STEP_COUNT, Math.floor(elapsed / STEP_MS));
+
+    if (step > lastStep) {
+      lastStep = step;
+      displayTimestamp(rewindOrigin + DURATION_MS - step * STEP_MS);
+      animateClockTick();
+    }
+
+    if (step >= STEP_COUNT) {
+      rewindStarted = false;
+      rewindCompleted = true;
+      timeEl.classList.remove('rewinding');
+      timeEl.classList.add('rewind-complete');
+      displayTimestamp(rewindOrigin);
+      return;
+    }
+
+    animationFrame = requestAnimationFrame(tickRewind);
+  }
+
+  function handleLockscreenTouch(event) {
+    if (event.target.closest('button, a, input, label')) return;
+    beginRewind();
   }
 
   function showExitDialog() {
@@ -129,67 +219,36 @@
     $('cancel-exit').focus({ preventScroll: true });
   }
 
-  async function endExperience() {
-    cancelAnimationFrame(animationFrame);
-    startedAt = 0;
-    finished = false;
-    lastRenderedSecond = null;
-    exitDialog.hidden = true;
-    cameraView.hidden = true;
-    lockscreen.hidden = true;
-    intro.hidden = false;
-    startButton.disabled = false;
-    await turnTorchOff();
-    await stopCamera();
-    if (wakeLock) {
-      try { await wakeLock.release(); } catch (_) { /* already released */ }
-      wakeLock = null;
-    }
-  }
-
   function handleHiddenExitTap() {
     const now = Date.now();
-    tapTimes = tapTimes.filter((time) => now - time < 1800);
-    tapTimes.push(now);
-    if (tapTimes.length >= 5) {
-      tapTimes = [];
+    exitTapTimes = exitTapTimes.filter((time) => now - time < 1800);
+    exitTapTimes.push(now);
+    if (exitTapTimes.length >= 5) {
+      exitTapTimes = [];
       showExitDialog();
     }
   }
 
-  async function openCamera() {
-    if (torchOn) await turnTorchOff();
-    cameraError.hidden = true;
-    cameraError.textContent = '';
-    capturePreview.hidden = true;
-    cameraView.hidden = false;
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Este navegador não disponibiliza acesso à câmara. Abre a app através de HTTPS no Safari.');
-      }
-      await startCameraStream();
-    } catch (error) {
-      cameraError.textContent = cameraErrorMessage(error);
-      cameraError.hidden = false;
-    }
-  }
+  async function endExperience() {
+    window.clearInterval(idleClockTimer);
+    idleClockTimer = null;
+    cancelAnimationFrame(animationFrame);
+    idlePrepared = false;
+    rewindStarted = false;
+    rewindCompleted = false;
+    exitDialog.hidden = true;
+    cameraView.hidden = true;
+    lockscreen.hidden = true;
+    intro.hidden = false;
+    prepareButton.disabled = !photoUrl;
 
-  async function startCameraStream() {
+    await turnTorchOff();
     await stopCamera();
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: {
-        facingMode: { ideal: facingMode },
-        width: { ideal: 1920 },
-        height: { ideal: 1080 }
-      }
-    });
-    video.srcObject = cameraStream;
-    await video.play();
-    const track = cameraStream.getVideoTracks()[0];
-    const capabilities = typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
-    torchSupported = Boolean(capabilities?.torch);
-    $('camera-hint').textContent = 'Pré-visualização em direto';
+
+    if (wakeLock) {
+      try { await wakeLock.release(); } catch (_) { /* already released */ }
+      wakeLock = null;
+    }
   }
 
   function cameraErrorMessage(error) {
@@ -211,11 +270,54 @@
       cameraStream = null;
     }
     video.srcObject = null;
+    cameraView.classList.remove('torch-only');
+  }
+
+  async function startCameraStream() {
+    await stopCamera();
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Este navegador não disponibiliza acesso à câmara. Abre a aplicação no Safari através de HTTPS.');
+    }
+
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: facingMode },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      }
+    });
+
+    video.srcObject = cameraStream;
+    await video.play();
+    return cameraStream.getVideoTracks()[0];
+  }
+
+  async function openCamera() {
+    if (torchOn) await turnTorchOff();
+
+    cameraError.hidden = true;
+    cameraError.textContent = '';
+    capturePreview.hidden = true;
+    cameraView.classList.remove('torch-only');
+    cameraView.hidden = false;
+
+    try {
+      await startCameraStream();
+      $('camera-hint').textContent = 'Pré-visualização em direto';
+    } catch (error) {
+      cameraError.textContent = cameraErrorMessage(error);
+      cameraError.hidden = false;
+    }
   }
 
   async function switchCamera() {
     if (!cameraStream) return;
-    facingMode = facingMode === 'environment' ? 'user' : 'environment';
+
+    const nextFacing = facingMode === 'environment' ? 'user' : 'environment';
+    facingMode = nextFacing;
+
     try {
       await startCameraStream();
       cameraError.hidden = true;
@@ -231,19 +333,27 @@
     canvas.height = video.videoHeight;
     const context = canvas.getContext('2d');
     if (!context) return;
+
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
-    capturedImage.src = canvas.toDataURL('image/jpeg', 0.9);
+    capturedImage.src = canvas.toDataURL('image/jpeg', 0.92);
     capturePreview.hidden = false;
   }
 
   async function setHardwareTorch(enabled) {
     const track = cameraStream?.getVideoTracks?.()[0];
-    if (!track) return false;
+    if (!track || typeof track.applyConstraints !== 'function') return false;
+
     try {
-      const capabilities = typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
-      if (!capabilities?.torch || typeof track.applyConstraints !== 'function') return false;
-      await track.applyConstraints({ advanced: [{ torch: enabled }] });
-      torchSupported = true;
+      const capabilities = typeof track.getCapabilities === 'function' ? track.getCapabilities() : null;
+      if (capabilities && capabilities.torch === false) return false;
+
+      // WebKit supports the torch constraint on recent iOS releases.
+      // Try the advanced form first, then the direct constraint form.
+      try {
+        await track.applyConstraints({ advanced: [{ torch: enabled }] });
+      } catch (_) {
+        await track.applyConstraints({ torch: enabled });
+      }
       return true;
     } catch (error) {
       console.info('Controlo físico da lanterna indisponível:', error?.name || error);
@@ -258,39 +368,56 @@
     }
 
     try {
-      // The torch is controlled through the rear camera's MediaStream track.
-      // Starting a stream here lets the lock-screen shortcut work without
-      // first opening the visible camera view.
+      // The physical LED belongs to the rear camera, so always request that lens.
+      if (cameraStream && facingMode !== 'environment') await stopCamera();
+      facingMode = 'environment';
+
       if (!cameraStream) await startCameraStream();
-      const physicallyEnabled = await setHardwareTorch(true);
-      if (physicallyEnabled) {
-        torchOn = true;
-        torchButton.classList.add('active');
-        announce('Lanterna física ligada.');
+
+      const enabled = await setHardwareTorch(true);
+      if (!enabled) {
+        await stopCamera();
+        cameraView.hidden = true;
+        announce('O Safari não disponibilizou o LED físico nesta sessão. A câmara continua disponível.');
         return;
       }
-    } catch (error) {
-      console.info('Não foi possível iniciar o LED físico:', error?.name || error);
-    }
 
-    await stopCamera();
-    // Honest fallback: this lights the display, not the rear LED.
-    torchGlow.hidden = false;
-    torchOn = true;
-    torchButton.classList.add('active');
-    announce('Este dispositivo não disponibilizou o LED físico nesta sessão.');
+      torchOn = true;
+      cameraView.classList.add('torch-only');
+      cameraView.hidden = false;
+      torchButton.classList.add('active');
+      announce('Lanterna física ligada.');
+    } catch (error) {
+      await stopCamera();
+      cameraView.hidden = true;
+      announce(cameraErrorMessage(error));
+    }
   }
 
   async function turnTorchOff() {
-    if (!torchOn) return;
+    if (!torchOn) {
+      if (cameraView.classList.contains('torch-only')) {
+        await stopCamera();
+        cameraView.hidden = true;
+      }
+      torchButton.classList.remove('active');
+      return;
+    }
+
     await setHardwareTorch(false);
-    torchGlow.hidden = true;
     torchOn = false;
     torchButton.classList.remove('active');
-    if (cameraView.hidden) await stopCamera();
+
+    if (cameraView.classList.contains('torch-only')) {
+      await stopCamera();
+      cameraView.hidden = true;
+    }
   }
 
-  startButton.addEventListener('click', startExperience);
+  photoInput.addEventListener('change', handlePhotoSelection);
+  prepareButton.addEventListener('click', prepareExperience);
+  lockscreen.addEventListener('pointerdown', handleLockscreenTouch, { passive: true });
+
   torchButton.addEventListener('click', toggleTorch);
   $('camera-button').addEventListener('click', openCamera);
   $('close-camera').addEventListener('click', async () => {
@@ -307,7 +434,7 @@
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' || event.key.toLowerCase() === 'e') {
       if (!intro.hidden) return;
-      if (!cameraView.hidden) {
+      if (!cameraView.hidden && !cameraView.classList.contains('torch-only')) {
         stopCamera();
         cameraView.hidden = true;
       } else {
@@ -317,18 +444,19 @@
   });
 
   document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState === 'visible' && !lockscreen.hidden) {
-      await requestWakeLock();
-      if (!finished && startedAt) tick();
-    }
+    if (document.visibilityState !== 'visible') return;
+    if (!lockscreen.hidden) await requestWakeLock();
+    if (rewindStarted) tickRewind();
+    else if (idlePrepared && !rewindCompleted) updateIdleClock();
   });
 
   window.addEventListener('pagehide', () => {
+    window.clearInterval(idleClockTimer);
     cancelAnimationFrame(animationFrame);
     stopCamera();
+    if (wakeLock) wakeLock.release().catch(() => {});
   });
 
-  // Register the offline shell when served from HTTPS or localhost.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./service-worker.js').catch((error) => {
