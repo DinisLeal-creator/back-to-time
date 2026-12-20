@@ -700,25 +700,5 @@ html, body { width:100%; height:100%; min-height:100%; margin:0; overflow:hidden
 }
 .crop-instruction { text-align: center; }
 
-/* No desktop hover states: controls remain visually calm until physically pressed. */
-@media (hover: hover) {
-  .start-button:hover,
-  .quick-button:hover,
-  .crop-reset:hover,
-  .secondary-button:hover,
-  .camera-close:hover,
-  .camera-switch:hover,
-  .shutter:hover {
-    filter: none;
-    transform: none;
-  }
-}
-.start-button,
-.quick-button,
-.crop-reset,
-.secondary-button,
-.camera-close,
-.camera-switch,
-.shutter {
-  -webkit-tap-highlight-color: transparent;
-}
+/* No hover treatments: only direct press feedback is used. */
+
