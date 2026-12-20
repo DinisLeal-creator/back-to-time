@@ -59,6 +59,22 @@
           <span class="photo-plus" aria-hidden="true">+</span>
         </label>
         <input id="wallpaper-file" class="file-input" type="file" accept="image/*" />
+        <div id="crop-editor" class="crop-editor" hidden>
+          <div class="crop-heading">
+            <span>AJUSTAR FOTOGRAFIA</span>
+            <button id="crop-reset" class="crop-reset" type="button">Recentrar</button>
+          </div>
+          <div id="crop-stage" class="crop-stage" aria-label="Arrasta a fotografia para ajustar o enquadramento">
+            <img id="crop-image" alt="Enquadramento da fotografia" draggable="false" />
+            <div class="crop-frame" aria-hidden="true"></div>
+          </div>
+          <div class="crop-zoom-row">
+            <label for="crop-zoom">ZOOM</label>
+            <input id="crop-zoom" type="range" min="100" max="250" step="1" value="100" />
+            <output id="crop-zoom-value" for="crop-zoom">100%</output>
+          </div>
+          <p class="crop-instruction">Arrasta para posicionar e usa o zoom para ajustar o enquadramento.</p>
+        </div>
 
         <p id="photo-status" class="photo-status">A fotografia fica apenas neste dispositivo; não é enviada para nenhum servidor.</p>
         <button id="prepare-button" class="start-button prepare-button" type="button" disabled>
@@ -88,12 +104,11 @@
           <div id="rewind-time" class="lock-time" aria-live="off">18:22</div>
           <div id="seconds-accessible" class="sr-only" aria-live="off"></div>
         </div>
-        <div id="tap-hint" class="tap-hint">TOCA NO ECRÃ PARA VOLTAR ATRÁS</div>
 
         <div class="lock-bottom">
           <div class="quick-actions">
             <button id="torch-button" class="quick-button glass-button" type="button" aria-label="Lanterna" title="Lanterna">
-              <svg class="torch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 6H9L8 3Z"/><path d="M9 9h6l1.5 11h-9L9 9Z"/><path d="M10 13h4"/></svg>
+              <svg class="torch-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.7" width="13" height="3.3" rx="1.65"/><path d="M6 7.8c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2v.35c0 1-.32 1.8-.95 2.55l-1.42 1.72c-.42.51-.63 1.1-.63 1.76v5.77c0 1.1-.9 2-2 2h-2c-1.1 0-2-.9-2-2v-5.77c0-.66-.21-1.25-.63-1.76l-1.42-1.72C6.32 9.95 6 9.15 6 8.15V7.8Z"/><circle cx="12" cy="15.3" r="1.25" fill="rgba(70,70,70,.18)" stroke="rgba(255,255,255,.68)" stroke-width=".45"/></svg>
             </button>
             <button id="camera-button" class="quick-button glass-button" type="button" aria-label="Câmara" title="Câmara">
               <svg class="camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 10v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
