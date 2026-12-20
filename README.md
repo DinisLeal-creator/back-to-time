@@ -5,7 +5,7 @@ A dependency-free web magic illusion, designed around an iPhone-style lock scree
 ## Performance flow
 
 1. Choose a photograph from the iPhone photo library.
-2. Drag the photograph to position it, use the zoom slider to adjust the crop, or tap **Recentrar**.
+2. Drag the photograph to position it, the editor opens with a small crop zoom so the image can be repositioned immediately, use the zoom slider to adjust further, or tap **Recentrar**.
 3. Tap **Preparar ecrã**. The large lock-screen clock stays exactly three minutes ahead of the current time while waiting.
 4. The first tap on an empty part of the lock screen starts the rewind. There is no on-screen instruction announcing this gesture.
 5. Every two seconds, the displayed clock jumps back by one minute. After three jumps (six seconds in total), it reaches the time captured at the first touch.
