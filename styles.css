@@ -592,3 +592,133 @@ html, body { width:100%; height:100%; min-height:100%; margin:0; overflow:hidden
   .lock-time { font-size:clamp(190px,64vw,250px); }
 }
 @media (prefers-reduced-motion:reduce) { .lock-time.clock-tick { animation:none; } }
+
+
+/* Digit-by-digit clock: only changed numerals roll; unchanged numerals stay still. */
+.lock-time {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 1.02em;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+  font-size: clamp(230px, 70vw, 300px);
+  font-weight: 200;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+  color: rgba(255,255,255,.98);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  -webkit-text-stroke: 0;
+  transform: scaleX(.61) scaleY(1.32);
+  transform-origin: center top;
+  filter: drop-shadow(0 3px 14px rgba(0,0,0,.2)) drop-shadow(0 0 24px rgba(255,255,255,.12));
+  will-change: transform;
+}
+.digit-window {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 .535em;
+  width: .535em;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  text-align: center;
+}
+.digit-current,
+.digit-next {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font: inherit;
+  line-height: 1;
+  text-align: center;
+  color: rgba(255,255,255,.98);
+  background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,.98) 50%, rgba(231,239,255,.84) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 1px 1px rgba(255,255,255,.08);
+  backface-visibility: hidden;
+  transform: translateY(0);
+}
+.digit-next {
+  transform: translateY(105%);
+}
+.digit-window.is-rolling .digit-current {
+  transform: translateY(-105%);
+  opacity: .14;
+  transition: transform 440ms cubic-bezier(.18,.72,.24,1), opacity 380ms ease;
+}
+.digit-window.is-rolling .digit-next {
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform 440ms cubic-bezier(.18,.72,.24,1), opacity 380ms ease;
+}
+.clock-separator {
+  display: inline-block;
+  flex: 0 0 .205em;
+  width: .205em;
+  height: 1em;
+  margin: -.015em 0 0;
+  color: rgba(255,255,255,.97);
+  font: inherit;
+  font-weight: 200;
+  line-height: 1;
+  text-align: center;
+  background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,.97) 50%, rgba(231,239,255,.84) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transform: translateY(.01em);
+}
+
+/* Crop editor: more horizontal travel while keeping the photo covering the whole frame. */
+.crop-stage {
+  width: min(100%, 150px);
+  height: min(34svh, 290px);
+  aspect-ratio: 9 / 19.5;
+}
+.crop-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transform-origin: center center;
+  will-change: transform;
+}
+.crop-zoom-row input {
+  cursor: pointer;
+  touch-action: pan-x;
+}
+.crop-instruction { text-align: center; }
+
+/* No desktop hover states: controls remain visually calm until physically pressed. */
+@media (hover: hover) {
+  .start-button:hover,
+  .quick-button:hover,
+  .crop-reset:hover,
+  .secondary-button:hover,
+  .camera-close:hover,
+  .camera-switch:hover,
+  .shutter:hover {
+    filter: none;
+    transform: none;
+  }
+}
+.start-button,
+.quick-button,
+.crop-reset,
+.secondary-button,
+.camera-close,
+.camera-switch,
+.shutter {
+  -webkit-tap-highlight-color: transparent;
+}
